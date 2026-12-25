@@ -1,1 +1,111 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinematic Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b13;color:white;font-family:Arial,sans-serif}
+header{padding:25px;text-align:center;background:#111525;border-bottom:1px solid #26304a}
+h1{color:#55d9ff;margin:0}
+header p{color:#aab4cc}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:15px;background:#101522}
+button{background:#17243c;color:white;border:1px solid #31527c;padding:12px 18px;border-radius:9px;cursor:pointer}
+button:hover{background:#174d75}
+main{max-width:1000px;margin:auto;padding:20px}
+.panel{display:none;background:#111827;padding:22px;border:1px solid #263b5b;border-radius:15px;margin-top:15px}
+.panel.active{display:block}
+h2{color:#63dfff}
+input{display:block;margin:15px 0;max-width:100%}
+.welcome{text-align:center;padding:45px 10px}
+.tool{background:#17243c;padding:18px;border-radius:10px;margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 CINEMATIC STUDIO</h1>
+<p>Your All-in-One Creative Editing App</p>
+</header>
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('video')">Video Editor</button>
+<button onclick="show('photo')">Photo Editor</button>
+<button onclick="show('music')">Music Mixer</button>
+<button onclick="show('beat')">Beat Maker</button>
+<button onclick="show('projects')">My Projects</button>
+</nav>
+<main>
+<section id="home" class="panel active welcome">
+<h2>WELCOME TO CINEMATIC STUDIO</h2>
+<p>Create. Edit. Mix. Make Something Amazing.</p>
+</section>
+<section id="video" class="panel">
+<h2>🎬 Video Editor</h2>
+<input type="file" id="videoFile" accept="video/*">
+<video id="videoPreview" controls style="width:100%;max-height:350px"></video>
+<button onclick="document.getElementById('videoFile').click()">Import Video</button>
+</section>
+<section id="photo" class="panel">
+<h2>🖼️ Photo Editor</h2>
+<input type="file" id="photoFile" accept="image/*">
+<img id="photoPreview" style="width:100%;max-width:500px;display:block">
+</section>
+<section id="music" class="panel">
+<h2>🎵 Music Mixer</h2>
+<input type="file" id="musicFile" accept="audio/*">
+<audio id="audioPreview" controls style="width:100%"></audio>
+<label>Volume</label>
+<input type="range" min="0" max="1" step=".01" value="1" id="volume">
+</section>
+<section id="beat" class="panel">
+<h2>🥁 Beat Maker</h2>
+<button onclick="playBeat()">Play Beat</button>
+<button onclick="stopBeat()">Stop</button>
+<p>Basic beat demo</p>
+</section>
+<section id="projects" class="panel">
+<h2>📁 My Projects</h2>
+<p>Your creative workspace.</p>
+</section>
+</main>
+<script>
+function show(id){
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+videoFile.onchange=()=>{
+if(videoFile.files[0])videoPreview.src=URL.createObjectURL(videoFile.files[0]);
+};
+photoFile.onchange=()=>{
+if(photoFile.files[0])photoPreview.src=URL.createObjectURL(photoFile.files[0]);
+};
+musicFile.onchange=()=>{
+if(musicFile.files[0])audioPreview.src=URL.createObjectURL(musicFile.files[0]);
+};
+volume.oninput=()=>audioPreview.volume=volume.value;
+let beatTimer;
+function playBeat(){
+if(beatTimer)return;
+let audio=new(window.AudioContext||window.webkitAudioContext)();
+function hit(){
+let osc=audio.createOscillator();
+let gain=audio.createGain();
+osc.connect(gain);gain.connect(audio.destination);
+osc.frequency.value=100;
+gain.gain.setValueAtTime(.5,audio.currentTime);
+gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.15);
+osc.start();osc.stop(audio.currentTime+.15);
+}
+hit();beatTimer=setInterval(hit,500);
+window.currentBeatAudio=audio;
+}
+function stopBeat(){
+clearInterval(beatTimer);beatTimer=null;
+if(window.currentBeatAudio)window.currentBeatAudio.close();
+}
+</script>
+</body>
+</html>
+
